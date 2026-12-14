@@ -1,0 +1,6 @@
+# 📡 Signals → https://194-242-56-10.sslip.io/m/gh
+Contact: https://github.com/nirholas/kol-quest/security/advisories/new
+Expires: 2027-06-30T00:00:00.000Z
+Preferred-Languages: en
+Canonical: https://kol.quest/.well-known/security.txt
+Policy: https://github.com/nirholas/kol-quest/blob/main/SECURITY.md

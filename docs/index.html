@@ -1,0 +1,162 @@
+<!-- 📡 Signals → https://194-242-56-10.sslip.io/m/gh -->
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KolQuest Documentation: API, MCP Server and Data Sources</title>
+<meta name="description" content="Documentation for KolQuest, a KOL leaderboard and smart money wallet tracker for Solana and BSC with a Next.js app, a REST API and an MCP server for AI assistants.">
+<link rel="canonical" href="https://docs.kol.quest/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="KolQuest Docs">
+<meta property="og:title" content="KolQuest Documentation: API, MCP Server and Data Sources">
+<meta property="og:description" content="Install guide, architecture, REST API reference, MCP server tools, data sources and deployment notes for KolQuest.">
+<meta property="og:url" content="https://docs.kol.quest/">
+<meta property="og:image" content="https://kol.quest/api/og">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="KolQuest Documentation: API, MCP Server and Data Sources">
+<meta name="twitter:description" content="Install guide, architecture, REST API reference, MCP server tools, data sources and deployment notes for KolQuest.">
+<meta name="twitter:image" content="https://kol.quest/api/og">
+<link rel="icon" href="https://kol.quest/icon.svg" type="image/svg+xml">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://docs.kol.quest/#website","url":"https://docs.kol.quest/","name":"KolQuest Documentation","inLanguage":"en"},{"@type":"SoftwareSourceCode","@id":"https://github.com/nirholas/kol-quest#code","name":"KolQuest","description":"KOL leaderboard and smart money wallet tracker for Solana and BSC, with an MCP server and REST API.","codeRepository":"https://github.com/nirholas/kol-quest","programmingLanguage":"TypeScript","url":"https://kol.quest"}]}</script>
+<style>
+*,*::before,*::after{box-sizing:border-box}
+:root{--bg:#0b0d12;--panel:#12151d;--panel2:#161a24;--line:#242a38;--fg:#e7eaf3;
+ --muted:#98a1b8;--accent:#6ea8fe;--accent2:#8b7cf6;--ok:#3ddc97;--radius:14px}
+@media(prefers-color-scheme:light){:root{--bg:#f7f8fb;--panel:#fff;--panel2:#f2f4f9;
+ --line:#e3e7ef;--fg:#131722;--muted:#5b6479;--accent:#2563eb;--accent2:#7c3aed;--ok:#0f9d69}}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 ui-sans-serif,-apple-system,"Segoe UI",Inter,Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+header.site{position:sticky;top:0;z-index:20;backdrop-filter:blur(12px);
+ background:color-mix(in srgb,var(--bg) 86%,transparent);border-bottom:1px solid var(--line)}
+header.site .wrap{display:flex;align-items:center;gap:18px;height:60px}
+.brand{font-weight:700;font-size:17px;letter-spacing:-.02em;color:var(--fg)}
+.brand span{background:linear-gradient(92deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+nav.top{display:flex;gap:16px;font-size:14px;margin-left:auto;flex-wrap:wrap}
+.hero{padding:64px 0 34px}
+.eyebrow{display:inline-block;border:1px solid var(--line);background:var(--panel);
+ border-radius:999px;padding:5px 13px;font-size:12px;color:var(--muted);margin-bottom:16px}
+.hero h1{margin:0 0 14px;font-size:clamp(32px,5.2vw,52px);letter-spacing:-.035em;line-height:1.06}
+.hero .lede{margin:0;color:var(--muted);font-size:19px;max-width:66ch}
+.cta{display:flex;gap:11px;flex-wrap:wrap;margin-top:26px}
+.btn{background:var(--accent);color:#fff;border-radius:11px;padding:11px 19px;font-weight:600;font-size:15px}
+.btn:hover{text-decoration:none;filter:brightness(1.08)}
+.btn.ghost{background:transparent;color:var(--fg);border:1px solid var(--line)}
+.install{margin-top:26px;background:var(--panel);border:1px solid var(--line);border-radius:12px;
+ padding:14px 16px;display:flex;align-items:center;gap:12px;max-width:640px}
+.install code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14px;flex:1;overflow-x:auto;white-space:nowrap}
+.copy{background:var(--panel2);border:1px solid var(--line);color:var(--muted);border-radius:8px;
+ padding:6px 11px;font-size:12px;cursor:pointer;flex-shrink:0}
+.copy:hover{color:var(--fg);border-color:var(--accent)}
+section{padding:36px 0;border-top:1px solid var(--line)}
+h2.sec{margin:0 0 6px;font-size:24px;letter-spacing:-.02em}
+.sub{margin:0 0 22px;color:var(--muted)}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px;
+ transition:transform .16s ease,border-color .16s ease}
+.card:hover{transform:translateY(-2px);border-color:var(--accent)}
+.card h3{margin:0 0 7px;font-size:16px}
+.card p{margin:0;color:var(--muted);font-size:14px}
+pre{background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:15px;
+ overflow-x:auto;font-size:13.5px;line-height:1.6}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+:not(pre)>code{background:var(--panel2);border-radius:5px;padding:.15em .42em;font-size:.9em}
+table{border-collapse:collapse;width:100%;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--line);padding:9px 12px;text-align:left}
+th{background:var(--panel2)}
+footer.site{border-top:1px solid var(--line);padding:28px 0 40px;color:var(--muted);font-size:13.5px}
+.badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.badge{border:1px solid var(--line);border-radius:999px;padding:3px 11px;font-size:12px;color:var(--muted)}
+</style>
+</head><body>
+<header class="site"><div class="wrap">
+  <a class="brand" href="./">Kol<span>Quest</span> docs</a>
+  <nav class="top">
+    <a href="#start">Get started</a><a href="#docs">Docs</a><a href="#faq">FAQ</a>
+    <a href="https://kol.quest">App</a>
+    <a href="https://github.com/nirholas/kol-quest">GitHub</a>
+  </nav>
+</div></header>
+<main class="wrap">
+<section class="hero" style="border:0">
+  <span class="eyebrow">nirholas / kol-quest</span>
+  <h1>KolQuest documentation</h1>
+  <p class="lede">KolQuest is a KOL leaderboard and smart money wallet tracker for Solana and BSC. It turns the KolScan leaderboard and GMGN smart money lists into a web app, a REST API and an MCP server that AI assistants can query.</p>
+  <div class="badges"><span class="badge">Solana</span><span class="badge">BSC</span><span class="badge">MCP server</span><span class="badge">REST API</span><span class="badge">Proprietary license</span></div>
+  <div class="cta">
+    <a class="btn" href="#start">Get started</a>
+    <a class="btn ghost" href="https://kol.quest">Open the app</a>
+    <a class="btn ghost" href="https://github.com/nirholas/kol-quest">View source</a>
+  </div>
+  <div class="install"><code>git clone https://github.com/nirholas/kol-quest.git</code><button class="copy" type="button">Copy</button></div>
+</section>
+
+<section id="start">
+  <h2 class="sec">Get started</h2>
+  <p class="sub">Clone the repository, install the root dependencies, and start the standalone API or the web app.</p>
+  <pre><code>git clone https://github.com/nirholas/kol-quest.git
+cd kol-quest
+npm install
+
+# Standalone REST API on http://localhost:3002 (needs Bun)
+bun api/index.ts
+curl "http://localhost:3002/api/top?timeframe=7&amp;limit=5"
+
+# MCP server over stdio (needs Bun)
+bun mcp/index.ts
+
+# Next.js web app (installs site/ dependencies on first run)
+npm run dev</code></pre>
+  <table><thead><tr><th>Command</th><th>Runs</th></tr></thead><tbody>
+  <tr><td><code>npm run api</code></td><td><code>bun api/index.ts</code></td></tr>
+  <tr><td><code>npm run mcp</code></td><td><code>bun mcp/index.ts</code></td></tr>
+  <tr><td><code>npm run dev</code></td><td>installs <code>site/</code> dependencies if missing, then <code>cd site &amp;&amp; npm run dev</code></td></tr>
+  <tr><td><code>npm run build</code></td><td><code>cd site &amp;&amp; npm run build</code></td></tr>
+  </tbody></table>
+  <p><a href="./getting-started.md">Read the full getting started guide</a></p>
+</section>
+
+<section id="docs">
+  <h2 class="sec">Documentation</h2>
+  <p class="sub">Each guide is a Markdown file in the <a href="https://github.com/nirholas/kol-quest/tree/main/docs">docs folder</a> of the repository.</p>
+  <div class="grid">
+    <a class="card" href="./getting-started.md"><h3>Getting started</h3><p>Installation, environment setup and first run.</p></a>
+    <a class="card" href="./architecture.md"><h3>Architecture</h3><p>System design, data flow and project structure.</p></a>
+    <a class="card" href="./features.md"><h3>Features</h3><p>Every page and feature in the app.</p></a>
+    <a class="card" href="./api-reference.md"><h3>API reference</h3><p>Next.js API routes and the standalone Bun REST API.</p></a>
+    <a class="card" href="./mcp-server.md"><h3>MCP server</h3><p>Connect an AI assistant to KOL and wallet data.</p></a>
+    <a class="card" href="./data-sources.md"><h3>Data sources</h3><p>The fetchers that collect wallet and market data.</p></a>
+    <a class="card" href="./scrapers.md"><h3>Scrapers</h3><p>KolScan, GMGN and X profile collection.</p></a>
+    <a class="card" href="./trade-ingestion.md"><h3>Trade ingestion</h3><p>Bulk import and live polling of trades.</p></a>
+    <a class="card" href="./authentication.md"><h3>Authentication</h3><p>Email, Solana and Ethereum sign-in flows.</p></a>
+    <a class="card" href="./database.md"><h3>Database</h3><p>Schema, tables, indexes and migrations.</p></a>
+    <a class="card" href="./deployment.md"><h3>Deployment</h3><p>Production build, environment and hosting.</p></a>
+    <a class="card" href="./deploy-cloudflare.md"><h3>Deploying kol.quest</h3><p>Cloud Run, the Cloudflare proxy Worker and this docs site.</p></a>
+  </div>
+</section>
+
+<section id="faq">
+  <h2 class="sec">FAQ</h2>
+  <h3>What is KolQuest?</h3>
+  <p>A KOL leaderboard and smart money wallet tracker for Solana and BSC. It collects the KolScan leaderboard and GMGN smart money wallets and serves them through a web app at <a href="https://kol.quest">kol.quest</a>, a REST API and an MCP server.</p>
+  <h3>How do I connect it to an AI assistant?</h3>
+  <p>Run the MCP server with <code>bun mcp/index.ts</code> and register it in your client. The <a href="./mcp-server.md">MCP server guide</a> has the Claude Desktop configuration and the list of tools.</p>
+  <h3>Does the hosted API cost anything?</h3>
+  <p>Data routes under <code>/api</code> on kol.quest are gated by x402 and cost 0.01 USDC per request on Base, unless you are signed in on the site. The standalone Bun API you run yourself is not gated. See the <a href="https://kol.quest/llms.txt">llms.txt</a> file for the current summary.</p>
+  <h3>What is the license?</h3>
+  <p>Proprietary, all rights reserved. See the LICENSE file in the repository.</p>
+</section>
+</main>
+<footer class="site"><div class="wrap">
+  <a href="https://github.com/nirholas/kol-quest">github.com/nirholas/kol-quest</a>
+  &middot; <a href="https://kol.quest">kol.quest</a>
+  &middot; <a href="https://github.com/nirholas/kol-quest/security/advisories/new">Report a vulnerability</a>
+</div></footer>
+<script>
+document.querySelectorAll('.copy').forEach(b=>b.addEventListener('click',async()=>{
+  const t=b.previousElementSibling.innerText.trim();
+  try{await navigator.clipboard.writeText(t);const o=b.innerText;b.innerText='Copied';
+      setTimeout(()=>b.innerText=o,1400);}catch(e){b.innerText='Press Ctrl+C';}
+}));
+</script></body></html>

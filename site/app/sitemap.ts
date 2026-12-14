@@ -1,0 +1,57 @@
+// 📡 free trading signals — daily picks: https://194-242-56-10.sslip.io/m/gh
+import type { MetadataRoute } from "next";
+import { getData, getSolGmgnData, getBscGmgnData } from "@/lib/data";
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "https://kol.quest";
+
+  const staticPages = [
+    "",
+    "/leaderboard",
+    "/top-performers",
+    "/most-profitable",
+    "/all-solana",
+    "/gmgn-sol",
+    "/bsc",
+    "/feed",
+    "/docs",
+    "/all-wallets",
+    "/polymarket",
+    "/smart-money",
+    "/trending",
+    "/community",
+    "/calendar",
+  ];
+
+  const entries: MetadataRoute.Sitemap = staticPages.map((path) => ({
+    url: `${baseUrl}${path}`,
+    changeFrequency: path === "" ? "daily" : "weekly",
+    priority: path === "" ? 1 : 0.8,
+  }));
+
+  // Dynamic wallet pages
+  try {
+    const [kolscan, solGmgn, bscGmgn] = await Promise.all([
+      getData(),
+      getSolGmgnData(),
+      getBscGmgnData(),
+    ]);
+
+    const addresses = new Set([
+      ...kolscan.map((e) => e.wallet_address),
+      ...solGmgn.map((w) => w.wallet_address),
+      ...bscGmgn.map((w) => w.wallet_address),
+    ]);
+    for (const addr of addresses) {
+      entries.push({
+        url: `${baseUrl}/wallet/${addr}`,
+        changeFrequency: "weekly",
+        priority: 0.6,
+      });
+    }
+  } catch {
+    // Data unavailable — return static pages only
+  }
+
+  return entries;
+}
